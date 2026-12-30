@@ -106,6 +106,11 @@ on:
         required: false
         type: string
         default: ''
+      slim_g7716v6:
+        description: 'G7716V6 精简 initramfs（关 Wi-Fi7 驱动，过渡引导用）'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -212,6 +217,7 @@ jobs:
       TZ: Asia/Shanghai
       UPSTREAM_REPO: fxfall/ZWRT
       UPSTREAM_REF: ${{ inputs.upstream_ref || vars.UPSTREAM_REF || 'next' }}
+      SLIM_G7716V6: ${{ inputs.slim_g7716v6 }}
       # ccache 加速：按内容校验编译器，避免每次 runner 重建工具链导致 mtime 变化使缓存失效
       CCACHE_COMPILERCHECK: content
       CCACHE_SLOPPINESS: file_macro,locale,time_macros
@@ -491,6 +497,20 @@ jobs:
           echo
           echo "=== 已选中包总数: $(grep -c '^CONFIG_PACKAGE_.*=y' .config) ==="
           exit $rc
+
+      - name: 精简 G7716V6 过渡 initramfs（可选）
+        if: ${{ inputs.slim_g7716v6 && matrix.device == 'zte_g7716v6' }}
+        run: |
+          set -euo pipefail
+          cd "$BUILD_DIR/repo"
+          echo "[i] 关闭 Wi-Fi7 三项，生成精简过渡 initramfs（严格照上游 G7715V5 文档）"
+          for n in kmod-ath12k ath12k-firmware-qcn9274 wpad-openssl; do
+            echo "CONFIG_PACKAGE_${n}=n" >> .config
+            echo "CONFIG_DEFAULT_${n}=n" >> .config
+          done
+          make defconfig
+          echo "=== 精简后关键包状态 ==="
+          grep -E 'kmod-ath12k|ath12k-firmware-qcn9274|wpad-openssl' .config || true
 
       - name: 写入版本号（含编译日期）
         if: ${{ !inputs.check_only }}
