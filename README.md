@@ -33,6 +33,7 @@ ZWRT-Build/
 ├── packages.extra.conf                     # 上游没有、需要从 GitHub 拉源码的包
 ├── feeds.extra.conf                        # 可选：额外 feed
 ├── files/                                  # 可选：覆盖到固件根目录的文件
+├── docs/                                   # 实机刷机复盘与机型专项指南
 └── README.md
 ```
 
@@ -74,7 +75,7 @@ ZWRT-Build/
 
 ## 支持的机型
 
-上游 `target/linux/zte/image/` 目前定义了 **17 个机型**，**全部 17 台都已接入工作流**（都是勾选项），默认勾选前四台（SG350H / F7005TV3 / F7005MV3 / G7615AV5），一次构建全出这四台；其余按需点开。
+上游 `target/linux/zte/image/` 目前定义了 **18 个机型**，**全部 18 台都已接入工作流**（都是勾选项），默认勾选前四台（SG350H / F7005TV3 / F7005MV3 / G7615AV5），一次构建全出这四台；其余按需点开。
 
 | 默认 | input | Profile | 机型 | 产物 |
 |:---:|---|---|---|---|
@@ -95,6 +96,7 @@ ZWRT-Build/
 | | `dev_zte_g7715v5` | `zte_g7715v5` | ZTE ZXHN G7715V5<br>*持久化 NAND/PON/USB 已实机验证，Wi-Fi 7 QCN9224 待修复* | sysupgrade + itb |
 | | `dev_zte_zxslc-sr1010` | `zte_zxslc-sr1010` | ZTE ZXSLC SR1010 | sysupgrade + itb |
 | | `dev_zte_zxslc-sr1010-max` | `zte_zxslc-sr1010-max` | ZTE ZXSLC SR1010 Max | sysupgrade + itb |
+| | `dev_zte_g7716v6` | `zte_g7716v6` | ZTE ZXHN G7716V6<br>*北京移动 Wi-Fi 7 FTTR，1 GiB RAM，已实机验证持久化/PON/Wi-Fi 7* | sysupgrade + itb |
 
 定时构建编 `star_sg350h` + `zte_f7005tv3` + `zte_f7005mv3` + `zte_g7615av5`，四台并行、一次出齐；面板前四台就是这四台。
 
@@ -103,6 +105,8 @@ ZWRT-Build/
 > **带 Wi-Fi 的 PON 机型状态**：G7615AV5 已完成实机测试验收；F7615MV30 已实机验证刷机/Wi-Fi/USB，O5 待带纤实测；G7715V5 已实机验证持久化 NAND/PON/USB，Wi-Fi 7 QCN9224 仍待修复；其余带 Wi-Fi 机型（G7615、SK-D849N CU、F7615UV3b、F7615MV3、G7615V2）上游仍标测试/实机验证中。
 >
 > **G7715V5 持久化 NAND 提示**：现已产出 `sysupgrade.bin` + `initramfs.itb`，但采用 16 MiB kernel + 217 MiB 全 UBI 布局，会覆盖原厂 `kernel2/rootfs2` 等分区，已无原厂双系统后路，刷前务必备份原厂固件。
+>
+> **G7716V6 刷机提示**：同样采用 8 分区合并 UBI（`kernel` 16 MiB @`0x1700000` + `ubi` 217 MiB @`0x2700000`），无原厂双系统回退槽。20.5 MB 精简 `initramfs.itb` 实测可免 TTL 启动，但 `sysupgrade` 后**必须同步 U-Boot 的 `mtdparts / bootcmd / initrd_high`**，否则重启会卡在原厂 `zxboot: not found version header!`。完整根因分析、四连 TTL 焊盘定义与可复现流程见 [docs/flashing-g7716v6.md](docs/flashing-g7716v6.md)。
 
 ### 接入一个新机型
 
@@ -266,6 +270,10 @@ immortalwrt-<版本号>-<时间戳>-zte-zx279133-star_sg350h-initramfs.itb
 **想用旧 fork 的产物**
 
 旧 fork 的 Release 不会自动迁移，链接会失效。需要历史版本请提前下载留档。
+
+**刷完 LuCI 页面没有样式 / 纯文本**
+
+`files/etc/config/luci` 默认 `mediaurlbase` 指向 Maofan 主题；若当次构建未编入该主题，CSS 会 404。执行 `uci set luci.main.mediaurlbase='/luci-static/bootstrap'; uci commit luci; /etc/init.d/uhttpd restart` 即可恢复（重新 sysupgrade 同包后会复现）。
 
 ---
 
