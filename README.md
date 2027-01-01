@@ -106,7 +106,7 @@ ZWRT-Build/
 >
 > **G7715V5 持久化 NAND 提示**：现已产出 `sysupgrade.bin` + `initramfs.itb`，但采用 16 MiB kernel + 217 MiB 全 UBI 布局，会覆盖原厂 `kernel2/rootfs2` 等分区，已无原厂双系统后路，刷前务必备份原厂固件。
 >
-> **G7716V6 刷机提示**：同样采用 8 分区合并 UBI（`kernel` 16 MiB @`0x1700000` + `ubi` 217 MiB @`0x2700000`），无原厂双系统回退槽。20.5 MB 精简 `initramfs.itb` 实测可免 TTL 启动，但 `sysupgrade` 后**必须同步 U-Boot 的 `mtdparts / bootcmd / initrd_high`**，否则重启会卡在原厂 `zxboot: not found version header!`。完整根因分析、四连 TTL 焊盘定义与可复现流程见 [docs/flashing-g7716v6.md](docs/flashing-g7716v6.md)。
+> **G7716V6 刷机提示**：同样采用 8 分区合并 UBI（`kernel` 16 MiB @`0x1700000` + `ubi` 217 MiB @`0x2700000`），无原厂双系统回退槽。20.5 MB 精简 `initramfs.itb` 实测可免 TTL 启动，但 `sysupgrade` 后**必须同步 U-Boot 的 `mtdparts / bootcmd / initrd_high`**，否则重启会卡在原厂 `zxboot: not found version header!`。完整根因分析、四连 TTL 焊盘定义与可复现流程见 [docs/flashing-g7716v6.md](docs/flashing-g7716v6.md)。 免 TTL 一步到位的完整步骤见 [docs/no-ttl-full-procedure.md](docs/no-ttl-full-procedure.md)。
 
 ### 接入一个新机型
 
